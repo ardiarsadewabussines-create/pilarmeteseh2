@@ -373,7 +373,7 @@
   <script>
     // ===== KONEKSI KE BACKEND (Google Apps Script Web App) =====
     // Isi dengan URL deployment Web App (berakhiran /exec)
-    const API_URL = "PASTE_URL_WEB_APP_DI_SINI";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwIqFAql7Q5brk9Y1bk0aj4ibvjXNL35T44E-MD87nUrMM7m5yIkmhKMXcRVpg9yOv4/exec";
 
     // Pengganti google.script.run supaya halaman ini bisa di-host di mana saja
     if (typeof google === "undefined" || !google.script) {
@@ -384,11 +384,13 @@
             if (name === "withFailureHandler") return function (f) { return make(ok, f); };
             return function () {
               const args = Array.prototype.slice.call(arguments);
+              if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec/.test(API_URL)) { if (fail) fail(new Error("API_URL di index.html belum diisi dengan URL Web App Apps Script (https://script.google.com/macros/s/.../exec).")); else console.error("API_URL belum diisi"); return; }
               fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: String(name), args: args }) })
-                .then(function (r) { return r.json(); })
+                .then(function (r) { return r.text(); })
+                .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error("Server tidak mengembalikan data (balasan berupa halaman HTML). Pastikan API_URL di index.html berisi URL Web App berakhiran /exec, dan deployment Apps Script diatur Who has access: Anyone dengan kode terbaru."); } })
                 .then(function (res) { return { res: res }; }, function (err) { return { err: err }; })
                 .then(function (o) {
-                  if (o.err) { if (fail) fail(new Error("Gagal terhubung ke server: " + o.err.message)); else console.error(o.err); }
+                  if (o.err) { if (fail) fail(new Error("" + o.err.message)); else console.error(o.err); }
                   else if (!o.res.ok) { const e = new Error(o.res.error || "Terjadi kesalahan"); if (fail) fail(e); else console.error(e); }
                   else if (ok) ok(o.res.result);
                 });
