@@ -2,6 +2,15 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1e293b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Iuran Pilar">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <title>Iuran Bulanan Warga</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { darkMode: 'class', }</script>
@@ -364,7 +373,7 @@
   <script>
     // ===== KONEKSI KE BACKEND (Google Apps Script Web App) =====
     // Isi dengan URL deployment Web App (berakhiran /exec)
-    const API_URL = "https://script.google.com/macros/s/AKfycbwIqFAql7Q5brk9Y1bk0aj4ibvjXNL35T44E-MD87nUrMM7m5yIkmhKMXcRVpg9yOv4/exec";
+    const API_URL = "PASTE_URL_WEB_APP_DI_SINI";
 
     // Pengganti google.script.run supaya halaman ini bisa di-host di mana saja
     if (typeof google === "undefined" || !google.script) {
@@ -951,6 +960,12 @@
     }
 
     function deleteRecord(recordId) { if (!confirm("Hapus Iuran ini?")) return; google.script.run.withSuccessHandler(loadData).withFailureHandler(err => alert(err.message)).deletePayment(editorAuth, recordId); }
+  </script>
+<script>
+    // PWA: daftarkan service worker (hanya jalan di http/https)
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("SW gagal:", e); }); });
+    }
   </script>
 </body>
 </html>
